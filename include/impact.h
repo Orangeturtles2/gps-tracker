@@ -2,4 +2,5 @@
 
 #include "freertos/FreeRTOS.h"
 
-//add structs and func def
+void impact_init(void);
+void impact_task(void *arg);

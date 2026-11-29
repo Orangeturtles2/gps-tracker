@@ -5,12 +5,14 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "driver/i2c.h"
+#include "freertos/task.h"
 
 #define I2C_PORT                I2C_NUM_0
 #define I2C_SDA_PIN             21
 #define I2C_SCL_PIN             22
 #define I2C_FREQ                400000 // Hz
 #define I2C_TRANSFER_TIMEOUT    pdMS_TO_TICKS(20)
+#define I2C_RETRIES             3
 
 static SemaphoreHandle_t bus_lock;
 
@@ -51,7 +53,13 @@ bool i2c_write_reg(uint8_t addr, uint8_t reg, uint8_t val, TickType_t timeout) {
         return false;
     }
 
-    esp_err_t error = i2c_master_write_to_device(I2C_PORT, addr, frame, sizeof(frame), I2C_TRANSFER_TIMEOUT);
+    esp_err_t error = ESP_FAIL;
+    for(int i = 0; i < I2C_RETRIES && error != ESP_OK; i++) {
+        if(i > 0) {
+            vTaskDelay(1);
+        }
+        error = i2c_master_write_to_device(I2C_PORT, addr, frame, sizeof(frame), I2C_TRANSFER_TIMEOUT);
+    }
 
     xSemaphoreGive(bus_lock);
     return error == ESP_OK;
@@ -64,7 +72,13 @@ bool i2c_read_regs(uint8_t addr, uint8_t reg, uint8_t *buf, size_t len, TickType
         return false;
     }
 
-    esp_err_t error = i2c_master_write_read_device(I2C_PORT, addr, &reg, 1, buf, len, I2C_TRANSFER_TIMEOUT);
+    esp_err_t error = ESP_FAIL;
+    for(int i = 0; i < I2C_RETRIES && error != ESP_OK; i++) {
+        if(i > 0) {
+            vTaskDelay(1);
+        }
+        error = i2c_master_write_read_device(I2C_PORT, addr, &reg, 1, buf, len, I2C_TRANSFER_TIMEOUT);
+    }
 
     xSemaphoreGive(bus_lock);
     return error == ESP_OK;
