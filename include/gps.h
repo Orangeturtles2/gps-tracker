@@ -2,4 +2,5 @@
 
 #include "freertos/FreeRTOS.h"
 
-//add structs and func def
+void gps_init(void);
+void gps_task(void *arg);

@@ -5,8 +5,8 @@
 #include "freertos/FreeRTOS.h"
 
 typedef struct {
-    int32_t lat;        // latitude, in degrees * 1e7
-    int32_t lon;        // longitude, in degrees * 1e7
+    int32_t latitude;        // latitude, in degrees * 1e7
+    int32_t longitude;        // longitude, in degrees * 1e7
     int32_t speed;      // mm/s
     bool valid_fix;
     uint8_t sats;       //# sats
