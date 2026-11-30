@@ -43,9 +43,9 @@ void uplink_init(void) {
     };
     ESP_ERROR_CHECK(spi_bus_initialize(LORA_SPI_HOST, &bus, SPI_DMA_DISABLED));
 
-    ttn_init();
-    ttn_configure_pins(LORA_SPI_HOST, LORA_NSS_PIN, TTN_NOT_CONNECTED, LORA_RST_PIN, LORA_DIO0_PIN, LORA_DIO1_PIN);
-    ttn_set_subband(LORA_SUBBAND);
+    // ttn_init();
+    // ttn_configure_pins(LORA_SPI_HOST, LORA_NSS_PIN, TTN_NOT_CONNECTED, LORA_RST_PIN, LORA_DIO0_PIN, LORA_DIO1_PIN);
+    // ttn_set_subband(LORA_SUBBAND);
 }
 
 //crash alerts go to the front so they skip any waiting reports
@@ -67,6 +67,10 @@ bool uplink_enqueue(const uplink_msg_t *msg, bool urgent) {
 }
 
 void uplink_task(void *arg) {
+
+    ttn_init();
+    ttn_configure_pins(LORA_SPI_HOST, LORA_NSS_PIN, TTN_NOT_CONNECTED, LORA_RST_PIN, LORA_DIO0_PIN, LORA_DIO1_PIN);
+    ttn_set_subband(LORA_SUBBAND);
 
     //OTAA join, blocks until it succeeds or fails
     printf("uplink: joining\n");
