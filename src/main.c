@@ -11,8 +11,10 @@
 #include "impact.h"
 #include "report.h"
 
-#define PRIORITY_IMPACT 5
-#define PRIORITY_GPS    4
+#define PRIORITY_IMPACT     5
+#define PRIORITY_GPS        4
+#define PRIORITY_UPLINK     3
+#define PRIORITY_REPORT     3
 
 void app_main() {
 
@@ -23,6 +25,7 @@ void app_main() {
     i2c_bus_init();
     impact_init();
     gps_init();
+    uplink_init();
 
     //TEMP: I2C scan
     // for(uint8_t addr = 1; addr < 127; addr++) {
@@ -34,6 +37,8 @@ void app_main() {
 
     xTaskCreate(impact_task, "impact_task", 4096, NULL, PRIORITY_IMPACT, NULL);
     xTaskCreate(gps_task, "gps_task", 4096, NULL, PRIORITY_GPS, NULL);
+    xTaskCreate(uplink_task, "uplink_task", 4096, NULL, PRIORITY_UPLINK, NULL);
+        xTaskCreate(report_task, "report_task", 3072, NULL, PRIORITY_REPORT, NULL);
 
     printf("main: started tasks\n");
 

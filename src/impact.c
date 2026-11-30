@@ -8,6 +8,7 @@
 #include "i2c.h"
 #include "fix.h"
 #include "payload.h"
+#include "uplink.h"
 
 #define ADXL_ADDR           0x53
 #define ADXL_INT1_PIN       39
@@ -108,12 +109,8 @@ void impact_task(void *arg) {
         uplink_msg_t msg;
         payload_encode(&msg, MSG_CRASH, &fix, ACT_THRESH); //peak byte means "at least 4 g"
 
-        //TEMP: print until the uplink task written
-        printf("impact: CRASH, payload:");
-        for(int i = 0; i < PAYLOAD_LEN; i++) {
-            printf(" %02X", msg.bytes[i]);
-        }
-        printf("\n");
+        uplink_enqueue(&msg, true);
+        printf("impact: CRASH, alert queued\n");
 
         //ignore the rest of the same event, then clear and drop anything it triggered
         vTaskDelay(pdMS_TO_TICKS(COOLDOWN_MS));
